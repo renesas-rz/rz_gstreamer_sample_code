@@ -10,7 +10,7 @@ Display and encode raw data from USB/MIPI camera to H.264 format, then store it 
 
 GStreamer: 1.16.3 (edited by Renesas).
 
-### Linux kernel version 6.1 and Yocto version 5.0 (Scarthgap)
+### Linux kernel version 6.1 or 6.12 and Yocto version 5.0 (Scarthgap)
 
 GStreamer: 1.22.12 (edited by Renesas).
 
@@ -297,6 +297,16 @@ This section shows how to cross-compile and deploy GStreamer _video record_ appl
   ```sh
   $   sudo sh ./rz-vlp-glibc-x86_64-core-image-weston-cortexa55-smarc-rzg3l-toolchain-*.sh
   ```
+
+* Hoperun Technology HiHope RZ/G2H platform:
+  ```sh
+  $   sudo sh ./rz-vlp-glibc-x86_64-core-image-weston-cortexa57-cortexa53-hihope-rzg2h-toolchain-*.sh
+  ```
+
+* Hoperun Technology HiHope RZ/G2N platform:
+  ```sh
+  $   sudo sh ./rz-vlp-glibc-x86_64-core-image-weston-cortexa57-hihope-rzg2n-toolchain-*.sh
+  ```
 Note:
 > Sudo is optional in case user wants to extract SDK into a restricted directory (such as: _/opt/_)
 
@@ -305,9 +315,9 @@ Note:
   ```sh
   $   source /<Location in which SDK is extracted>/environment-setup-aarch64-poky-linux
   ```
-* Linux kernel version 6.1 and Yocto version 5.0 (Scarthgap):
+* Linux kernel version 6.1 or 6.12 and Yocto version 5.0 (Scarthgap):
   ```sh
-  $   source /<Location in which SDK is extracted>/environment-setup-cortexa55-poky-linux
+  $   source /<Location in which SDK is extracted>/environment-setup-cortexa*-poky-linux
   ```
 Note:
 >User needs to run the above command once for each login session.
@@ -335,6 +345,7 @@ For more detail about `setup_MIPI_camera.sh` script at [Initialize MIPI camera](
 > Note: 
 >* For RZ/V2H, RZ/V2N, only 3 resolutions are supported by MIPI camera (e-CAM22_CURZH camera): 640x480, 1280x720, 1920x1080.
 >* For RZ/G2L, RZ/V2L, RZ/G3E or RZ/G3L, only 2 resolutions are supported by MIPI camera (OV5645 camera): 1920x1080, 1280x960
+>* For RZ/G2H or RZ/G2N, only 3 resolutions are supported by MIPI camera (96Boards AiStarVision MIPI Adapter v2.4 with OV5645): 2592x1944, 1920x1080, 1280x960
 
 ***Step 5***.	Run the application:
 ```sh
@@ -346,7 +357,9 @@ For more details about `detect_camera.sh` script at [Find camera device file](#r
 #### Reference USB Camera:
 Logitech USB HD Webcam C270 (model: V-U0018), Logitech USB HD 1080p, Webcam C930E and Logitech USB UHD Webcam BRIO.
 #### Reference MIPI Camera:
-e-CAM22_CURZH camera provided by [e-con Systems](https://www.e-consystems.com/renesas/sony-starvis-imx462-ultra-low-light-camera-for-renesas-rz-v2h.asp).
+For RZ/V2H or RZ/V2N, e-CAM22_CURZH camera provided by [e-con Systems](https://www.e-consystems.com/renesas/sony-starvis-imx462-ultra-low-light-camera-for-renesas-rz-v2h.asp). For RZ/G2L, RZ/V2L, RZ/G3E or RZ/G3L, using the OV5645 camera instead.
+
+For RZ/G2H or RZ/G2N, using the 96Boards AiStarVision MIPI Adapter v2.4 with OV5645. Please refer to **Appendix E How to Configure and Utilize MIPI Camera** in the **RZ/G2H Group and RZ/G2N Group Linux Interface Specification GStreamer Software Manual, Revision 1.00** (r01us0864ej0100-rzg2_GStreamer.pdf) (or later)
 #### Run the following script to find camera device file:
 ```sh
 $   ./detect_camera.sh
@@ -372,6 +385,23 @@ do
 
   if [ ! -z "$CHECK_CAMERA" ]
   then
+    for MEDIA_DEV in /dev/media*
+    do
+      MEDIA_GRAPH=$( media-ctl -d $MEDIA_DEV --print-dot 2> /dev/null )
+      ENTITY=$( echo "$MEDIA_GRAPH" | grep -F "\\n$DEV_NAME\"" | awk '{ print $1 }' )
+      if [ ! -z "$ENTITY" ]
+      then
+        if ! echo "$MEDIA_GRAPH" | grep -E -- "-> $ENTITY( |$)" | grep -q -v "dashed"
+        then
+          CHECK_CAMERA=""
+        fi
+        break
+      fi
+    done
+  fi
+
+  if [ ! -z "$CHECK_CAMERA" ]
+  then
     CAMERA_DEV=$DEV_NAME
     echo $CAMERA_DEV
     break
@@ -390,7 +420,8 @@ exit $PROG_STAT
 ```sh
 ./setup_MIPI_camera.sh <width>x<height>
 ```
-Basically, this script uses `media-ctl` tool to set up format of e-CAM22_CURZH camera and OV5645. The e-CAM22_CURZH camera only support 3 resolutions are 640x480, 1280x720, 1920x1080. The OV5645 camera only support 2 resolutions are 1280x960, 1920x1080.
+Basically, this script uses `media-ctl` tool to set up format of e-CAM22_CURZH camera and OV5645. The e-CAM22_CURZH camera only support 3 resolutions are 640x480, 1280x720, 1920x1080. The OV5645 camera on RZ/G2L, RZ/V2L, RZ/G3E or RZ/G3L only support 2 resolutions are 1280x960, 1920x1080.
+The 96Boards AiStarVision MIPI Adapter v2.4 with OV5645 for RZ/G2H or RZ/G2N only support 3 resolutions are 1280x960, 1920x1080, 2592x1944.
 
 For further information on how this script is implemented, please refer to the following lines of code:
 
@@ -400,6 +431,7 @@ For further information on how this script is implemented, please refer to the f
 board=$(uname -n)
 case "$board" in
   *rzg2l*|*rzv2l*|*rzg3e*|*rzg3l*) valid_resolutions=("1280x960" "1920x1080");;
+  *rzg2n*|*rzg2h*)         valid_resolutions=("1280x960" "1920x1080" "2592x1944");;
   *rzv2n*|*rzv2h*)         valid_resolutions=("640x480" "1280x720" "1920x1080");;
   *) echo "This script it not supported on ${board}"; exit 1;;
 esac
@@ -417,14 +449,27 @@ if [[ "$1" == "-h" ]] || [[ "$1" == "--help" ]]; then
   exit 0
 fi
 
-if [[ ! "${valid_resolutions[@]}" =~ "$1" ]]; then
+valid=0
+for res in "${valid_resolutions[@]}"; do
+  if [[ "$1" == "$res" ]]; then
+    valid=1
+    break
+  fi
+done
+
+if [[ $valid -eq 0 ]]; then
   echo "Invalid or unsupport resolution: ${1}"
   echo "Please try: ${0} -h (or --help) for more details!"
   exit 1
 fi
 
 video4linux="/sys/class/video4linux"
-if ! grep -q 'CRU' ${video4linux}/video*/name &> /dev/null; then
+# RZ/G2N, RZ/G2H: the CSI-2 receiver is linked to VIN5 instead of CRU
+if [[ "$board" == *rzg2[nh]* ]]; then
+  output="VIN5 output"
+elif grep -q 'CRU' ${video4linux}/video*/name &> /dev/null; then
+  output="CRU output"
+else
   echo "No CRU video device found!"
   exit 1
 fi
@@ -440,7 +485,7 @@ fi
 
 if [ -z "$ip" ]; then
     media-ctl -d /dev/${media} -r
-    media-ctl -d /dev/${media} -l "'${csi2}':1 -> 'CRU output':0 [1]"
+    media-ctl -d /dev/${media} -l "'${csi2}':1 -> '${output}':0 [1]"
     media-ctl -d /dev/${media} -V "'${csi2}':1 [fmt:UYVY8_2X8/${1} field:none]"
     media-ctl -d /dev/${media} -V "'${sensor}':0 [fmt:UYVY8_2X8/${1} field:none]"
 else

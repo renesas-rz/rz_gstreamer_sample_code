@@ -13,7 +13,7 @@ Record raw data from microphone and MIPI camera or USB webcam at the same time, 
 
 GStreamer: 1.16.3 (edited by Renesas).
 
-### Linux kernel version 6.1 and Yocto version 5.0 (Scarthgap)
+### Linux kernel version 6.1 or 6.12 and Yocto version 5.0 (Scarthgap)
 
 GStreamer: 1.22.12 (edited by Renesas).
 
@@ -299,6 +299,16 @@ This section shows how to cross-compile and deploy GStreamer _audio video play_ 
   ```sh
   $   sudo sh ./rz-vlp-glibc-x86_64-core-image-weston-cortexa55-smarc-rzg3l-toolchain-*.sh
   ```
+
+* Hoperun Technology HiHope RZ/G2H platform:
+  ```sh
+  $   sudo sh ./rz-vlp-glibc-x86_64-core-image-weston-cortexa57-cortexa53-hihope-rzg2h-toolchain-*.sh
+  ```
+
+* Hoperun Technology HiHope RZ/G2N platform:
+  ```sh
+  $   sudo sh ./rz-vlp-glibc-x86_64-core-image-weston-cortexa57-hihope-rzg2n-toolchain-*.sh
+  ```
 Note:
 > Sudo is optional in case user wants to extract SDK into a restricted directory (such as: _/opt/_)
 
@@ -307,9 +317,9 @@ Note:
   ```sh
   $   source /<Location in which SDK is extracted>/environment-setup-aarch64-poky-linux
   ```
-* Linux kernel version 6.1 and Yocto version 5.0 (Scarthgap):
+* Linux kernel version 6.1 or 6.12 and Yocto version 5.0 (Scarthgap):
   ```sh
-  $   source /<Location in which SDK is extracted>/environment-setup-cortexa55-poky-linux
+  $   source /<Location in which SDK is extracted>/environment-setup-cortexa*-poky-linux
   ```
 Note:
 >User needs to run the above command once for each login session.
@@ -337,6 +347,7 @@ For more detail about `setup_MIPI_camera.sh` script at [Initialize MIPI camera](
 > Note: 
 >* For RZ/V2H, RZ/V2N, only 3 resolutions are supported by MIPI camera (e-CAM22_CURZH camera): 640x480, 1280x720, 1920x1080.
 >* For RZ/G2L, RZ/V2L, RZ/G3E or RZ/G3L, only 2 resolutions are supported by MIPI camera (OV5645 camera): 1920x1080, 1280x960
+>* For RZ/G2H or RZ/G2N, only 3 resolutions are supported by MIPI camera (96Boards AiStarVision MIPI Adapter v2.4 with OV5645): 2592x1944, 1920x1080, 1280x960
 
 ***Step 5***.	Run the application:
 ```sh
@@ -344,6 +355,54 @@ $   /usr/share/07_gst-audiovideorecord/gst-audiovideorecord $(/usr/share/07_gst-
 ```
 For more details about `detect_microphone.sh` and `detect_camera.sh` script. Please refer to [Find microphone device card](#run-the-following-script-to-find-microphone-device-card) and [Find camera device file](#run-the-following-script-to-find-camera-device-file).
 ### Special instruction:
+#### For RZ/G2H and RZ/G2N:
+> The Hoperun Technology HiHope RZ/G2H and RZ/G2N boards do not have a microphone input port. To record audio on these boards, you need to connect a USB audio device and plug a microphone into it.
+>
+> Steps 1 to 3 below are required to record audio from the USB microphone. After these steps, audio playback still goes through HDMI. Step 4 is optional: follow it only if you want audio playback to go through the USB audio device instead of HDMI.
+>
+> Connect the devices as follows:
+> 1. Connect a USB audio splitter to a USB port on the board.
+> 2. Plug the microphone into the splitter. For USB audio playback, also plug the speakers (or headphones) into the splitter.
+>
+> Please follow the steps below to enable USB audio:
+>
+> ***Step 1***.	Enable USB audio in the Linux kernel configuration:
+> ```
+> CONFIG_SND_USB_AUDIO=y
+> ```
+> ***Step 2***.	Check the card number of the USB audio device:
+> ```sh
+> $   aplay -l
+> **** List of PLAYBACK Hardware Devices ****
+> card 0: rcarsound [rcar-sound], device 0: rsnd-dai.0-i2s-hifi i2s-hifi-0 []
+>   Subdevices: 1/1
+>   Subdevice #0: subdevice #0
+> card 1: Device [USB Audio Device], device 0: USB Audio [USB Audio]
+>   Subdevices: 1/1
+>   Subdevice #0: subdevice #0
+> ```
+> In this example, the USB audio device is card 1 and HDMI audio (rcar-sound) is card 0.
+>
+> ***Step 3***.	Set the USB audio device for audio capture (input) by editing _/etc/asound.conf_:
+> ```
+> pcm.!default {
+>     type asym
+>     playback.pcm "plughw:0"
+>     capture.pcm "plughw:1"
+> }
+> ```
+> With this setting, audio is captured from the USB audio device (card 1), and audio playback still goes through HDMI (card 0).
+>
+> ***Step 4***.	(Optional) To play audio through the USB audio device (output) instead of HDMI, change `playback.pcm` to the USB audio device and set it as the default control device in _/etc/asound.conf_:
+> ```
+> pcm.!default {
+>     type asym
+>     playback.pcm "plughw:1"
+>     capture.pcm "plughw:1"
+> }
+> defaults.ctl.card 1
+> ```
+
 #### Run the following script to find microphone device card:
 ```sh
 $ ./detect_microphone.sh
@@ -357,7 +416,7 @@ ALSA_DEV_FILE="/proc/asound/cards"
 
 CMD_GET_SND="cat $ALSA_DEV_FILE | awk '{ print \$0 }'"
 
-CMD_GET_SND_INDICES="$CMD_GET_SND | awk '{ print \$1 }'"
+CMD_GET_SND_INDICES="$CMD_GET_SND | awk '/^ *[0-9]+ \[/ { print \$1 }'"
 
 SND_INDICES="$( eval $CMD_GET_SND_INDICES )"
 if [ ! -z "$SND_INDICES" ]
@@ -466,6 +525,8 @@ Option 3: Logitech USB UHD Webcam BRIO.
 #### Recommended MIPI camera:
 For RZ/V2H or RZ/V2N, e-CAM22_CURZH camera provided by [e-con Systems](https://www.e-consystems.com/renesas/sony-starvis-imx462-ultra-low-light-camera-for-renesas-rz-v2h.asp). For RZ/G2L, RZ/V2L, RZ/G3E or RZ/G3L, using the OV5645 camera instead.
 
+For RZ/G2H or RZ/G2N, using the 96Boards AiStarVision MIPI Adapter v2.4 with OV5645. Please refer to **Appendix E How to Configure and Utilize MIPI Camera** in the **RZ/G2H Group and RZ/G2N Group Linux Interface Specification GStreamer Software Manual, Revision 1.00** (r01us0864ej0100-rzg2_GStreamer.pdf) (or later)
+
 #### Run the following script to find camera device file:
 ```sh
 $   ./detect_camera.sh
@@ -489,6 +550,23 @@ do
 
   if [ ! -z "$CHECK_CAMERA" ]
   then
+    for MEDIA_DEV in /dev/media*
+    do
+      MEDIA_GRAPH=$( media-ctl -d $MEDIA_DEV --print-dot 2> /dev/null )
+      ENTITY=$( echo "$MEDIA_GRAPH" | grep -F "\\n$DEV_NAME\"" | awk '{ print $1 }' )
+      if [ ! -z "$ENTITY" ]
+      then
+        if ! echo "$MEDIA_GRAPH" | grep -E -- "-> $ENTITY( |$)" | grep -q -v "dashed"
+        then
+          CHECK_CAMERA=""
+        fi
+        break
+      fi
+    done
+  fi
+
+  if [ ! -z "$CHECK_CAMERA" ]
+  then
     CAMERA_DEV=$DEV_NAME
     echo $CAMERA_DEV
     break
@@ -507,7 +585,8 @@ exit $PROG_STAT
 ```sh
 ./setup_MIPI_camera.sh <width>x<height>
 ```
-Basically, this script uses `media-ctl` tool to set up format of e-CAM22_CURZH camera and OV5645. The e-CAM22_CURZH camera only support 3 resolutions are 640x480, 1280x720, 1920x1080. The OV5645 camera only support 2 resolutions are 1280x960, 1920x1080.
+Basically, this script uses `media-ctl` tool to set up format of e-CAM22_CURZH camera and OV5645. The e-CAM22_CURZH camera only support 3 resolutions are 640x480, 1280x720, 1920x1080. The OV5645 camera on RZ/G2L, RZ/V2L, RZ/G3E or RZ/G3L only support 2 resolutions are 1280x960, 1920x1080.
+The 96Boards AiStarVision MIPI Adapter v2.4 with OV5645 for RZ/G2H or RZ/G2N only support 3 resolutions are 1280x960, 1920x1080, 2592x1944.
 
 For further information on how this script is implemented, please refer to the following lines of code:
 
@@ -517,6 +596,7 @@ For further information on how this script is implemented, please refer to the f
 board=$(uname -n)
 case "$board" in
   *rzg2l*|*rzv2l*|*rzg3e*|*rzg3l*) valid_resolutions=("1280x960" "1920x1080");;
+  *rzg2n*|*rzg2h*)         valid_resolutions=("1280x960" "1920x1080" "2592x1944");;
   *rzv2n*|*rzv2h*)         valid_resolutions=("640x480" "1280x720" "1920x1080");;
   *) echo "This script it not supported on ${board}"; exit 1;;
 esac
@@ -534,14 +614,27 @@ if [[ "$1" == "-h" ]] || [[ "$1" == "--help" ]]; then
   exit 0
 fi
 
-if [[ ! "${valid_resolutions[@]}" =~ "$1" ]]; then
+valid=0
+for res in "${valid_resolutions[@]}"; do
+  if [[ "$1" == "$res" ]]; then
+    valid=1
+    break
+  fi
+done
+
+if [[ $valid -eq 0 ]]; then
   echo "Invalid or unsupport resolution: ${1}"
   echo "Please try: ${0} -h (or --help) for more details!"
   exit 1
 fi
 
 video4linux="/sys/class/video4linux"
-if ! grep -q 'CRU' ${video4linux}/video*/name &> /dev/null; then
+# RZ/G2N, RZ/G2H: the CSI-2 receiver is linked to VIN5 instead of CRU
+if [[ "$board" == *rzg2[nh]* ]]; then
+  output="VIN5 output"
+elif grep -q 'CRU' ${video4linux}/video*/name &> /dev/null; then
+  output="CRU output"
+else
   echo "No CRU video device found!"
   exit 1
 fi
@@ -557,7 +650,7 @@ fi
 
 if [ -z "$ip" ]; then
     media-ctl -d /dev/${media} -r
-    media-ctl -d /dev/${media} -l "'${csi2}':1 -> 'CRU output':0 [1]"
+    media-ctl -d /dev/${media} -l "'${csi2}':1 -> '${output}':0 [1]"
     media-ctl -d /dev/${media} -V "'${csi2}':1 [fmt:UYVY8_2X8/${1} field:none]"
     media-ctl -d /dev/${media} -V "'${sensor}':0 [fmt:UYVY8_2X8/${1} field:none]"
 else

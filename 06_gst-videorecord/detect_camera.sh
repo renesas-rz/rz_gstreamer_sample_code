@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Copyright (c) 2023 Renesas Electronics Corporation and/or its affiliates
+# Copyright (c) 2023-2026 Renesas Electronics Corporation and/or its affiliates
 # SPDX-License-Identifier: MIT-0
 
 #*******************************************************************************************
@@ -14,6 +14,8 @@
 #*            -> The 1st camera is detected.
 #*   This script can be used in combination with gst-videorecord application
 #*   Example: ./gst-videorecord $( ./detect_camera.sh )
+#*   A capture device which is in a media graph but is not linked to any source is skipped
+#*   (for example, a VIN which is not linked to the MIPI camera by setup_MIPI_camera.sh).
 #*
 #* AUTHOR: Renesas Electronics Corporation and/or its affiliates       START DATE: 07/18/2023
 #*
@@ -35,6 +37,23 @@ PROG_STAT=$PROG_SUCCESS_CODE
 for DEV_NAME in $( ls -v /dev/video* )
 do
   CHECK_CAMERA=$( v4l2-ctl -d $DEV_NAME --all | grep "Video Capture:" )
+
+  if [ ! -z "$CHECK_CAMERA" ]
+  then
+    for MEDIA_DEV in /dev/media*
+    do
+      MEDIA_GRAPH=$( media-ctl -d $MEDIA_DEV --print-dot 2> /dev/null )
+      ENTITY=$( echo "$MEDIA_GRAPH" | grep -F "\\n$DEV_NAME\"" | awk '{ print $1 }' )
+      if [ ! -z "$ENTITY" ]
+      then
+        if ! echo "$MEDIA_GRAPH" | grep -E -- "-> $ENTITY( |$)" | grep -q -v "dashed"
+        then
+          CHECK_CAMERA=""
+        fi
+        break
+      fi
+    done
+  fi
 
   if [ ! -z "$CHECK_CAMERA" ]
   then

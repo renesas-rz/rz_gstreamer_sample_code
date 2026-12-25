@@ -24,6 +24,7 @@ enum board_name {
   INVALID_BOARD = -1,
   RZG2L_RZV2L = 1,
   RZG3L = 1,
+  RZG2N_RZG2H = 2,
   RZV2N_RZV2H = 3,
   RZG3E = 4
 };
@@ -106,11 +107,13 @@ on_pad_added (GstElement * element, GstPad * pad, gpointer data)
 
     g_print ("Now scaling video to resolution %dx%d...\n", scaled_width, scaled_height);
 
-    /* Scale up is supported on RZ/G3E and RZ/G3L only. RZ/G3L, RZ/G2L, and
-     * RZ/V2L use the same OMX library version, so an additional check is
-     * required to identify RZ/G3L using its SoC ID (r9a08g046). */
+    /* Scale up is supported on RZ/G3E, RZ/G3L, RZ/G2N and RZ/G2H only.
+     * RZ/G3L, RZ/G2L, and RZ/V2L use the same OMX library version, so an
+     * additional check is required to identify RZ/G3L using its SoC ID
+     * (r9a08g046). */
     if ((puser_data->board != RZG3E) &&
         !((puser_data->board == RZG3L) && is_g3l_soc_id ()) &&
+        (puser_data->board != RZG2N_RZG2H) &&
         ((scaled_width > width) || (scaled_height > height))) {
       g_printerr ("Do not support scale up. Exiting... \n");
       return;

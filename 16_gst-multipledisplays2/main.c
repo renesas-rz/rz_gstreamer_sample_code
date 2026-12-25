@@ -1,4 +1,4 @@
-/* Copyright (c) 2023-2025 Renesas Electronics Corporation and/or its affiliates */
+/* Copyright (c) 2023-2026 Renesas Electronics Corporation and/or its affiliates */
 /* SPDX-License-Identifier: MIT-0 */
 
 #include <stdio.h>
@@ -25,6 +25,7 @@
 enum board_name {
   INVALID_BOARD = -1,
   RZG2L_RZV2L = 1,
+  RZG2N_RZG2H = 2,
   RZV2N_RZV2H = 3,
   RZG3E = 4
 };
@@ -588,7 +589,8 @@ main (int argc, char *argv[])
       (!check_video_extension(video2_ext, H264_supported_exts))) {
       g_print ("Unsupported video type. H.264 format is required\n");
       return -1;
-  } else if (((board == RZV2N_RZV2H) || (board == RZG3E)) &&
+  } else if (((board == RZV2N_RZV2H) || (board == RZG3E) ||
+              (board == RZG2N_RZG2H)) &&
       (!check_video_extension(video1_ext, H264_supported_exts)) &&
       (!check_video_extension(video2_ext, H264_supported_exts)) &&
       (!check_video_extension(video1_ext, H265_supported_exts)) &&

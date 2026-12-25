@@ -12,7 +12,7 @@ Let's get started with this application. Instead of printing “hello world”, 
 
 GStreamer: 1.16.3 (edited by Renesas).
 
-### Linux kernel version 6.1 and Yocto version 5.0 (Scarthgap)
+### Linux kernel version 6.1 or 6.12 and Yocto version 5.0 (Scarthgap)
 
 GStreamer: 1.22.12 (edited by Renesas).
 
@@ -122,6 +122,16 @@ This section shows how to cross-compile and deploy GStreamer _hello world_ appli
   ```sh
   $   sudo sh ./rz-vlp-glibc-x86_64-core-image-weston-cortexa55-smarc-rzg3l-toolchain-*.sh
   ```
+
+* Hoperun Technology HiHope RZ/G2H platform:
+  ```sh
+  $   sudo sh ./rz-vlp-glibc-x86_64-core-image-weston-cortexa57-cortexa53-hihope-rzg2h-toolchain-*.sh
+  ```
+
+* Hoperun Technology HiHope RZ/G2N platform:
+  ```sh
+  $   sudo sh ./rz-vlp-glibc-x86_64-core-image-weston-cortexa57-hihope-rzg2n-toolchain-*.sh
+  ```
 Note:
 > Sudo is optional in case user wants to extract SDK into a restricted directory (such as: _/opt/_)
 
@@ -130,9 +140,9 @@ Note:
   ```sh
   $   source /<Location in which SDK is extracted>/environment-setup-aarch64-poky-linux
   ```
-* Linux kernel version 6.1 and Yocto version 5.0 (Scarthgap):
+* Linux kernel version 6.1 or 6.12 and Yocto version 5.0 (Scarthgap):
   ```sh
-  $   source /<Location in which SDK is extracted>/environment-setup-cortexa55-poky-linux
+  $   source /<Location in which SDK is extracted>/environment-setup-cortexa*-poky-linux
   ```
 Note:
 >User needs to run the above command once for each login session.
@@ -141,7 +151,7 @@ Note:
 
 ***Step 1***.	Go to gst-helloworld directory:
 ```sh
-$   cd $WORK/gst-helloworld
+$   cd $WORK/00_gst-helloworld
 ```
 
 ***Step 2***.	Cross-compile:
@@ -150,9 +160,15 @@ $   make
 ```
 ***Step 3***.	Copy all files inside this directory to _/usr/share_ directory on the target board:
 ```sh
-$   scp -r $WORK/gst-helloworld/ <username>@<board IP>:/usr/share/
+$   scp -r $WORK/00_gst-helloworld/ <username>@<board IP>:/usr/share/
 ```
 ***Step 4***.	Run the application:
 ```sh
-$   /usr/share/gst-helloworld/gst-helloworld
+$   /usr/share/00_gst-helloworld/gst-helloworld
 ```
+
+### Special instruction:
+#### For RZ/G2H and RZ/G2N:
+By default, audio is output via HDMI. Please use a monitor with built-in speakers or an audio output port.
+
+Alternatively, to use a USB audio device, refer to the [instructions for RZ/G2H and RZ/G2N](../05_gst-audiorecord/README.md#for-rzg2h-and-rzg2n) in the Audio Record application.

@@ -1,4 +1,4 @@
-/* Copyright (c) 2023-2025 Renesas Electronics Corporation and/or its affiliates */
+/* Copyright (c) 2023-2026 Renesas Electronics Corporation and/or its affiliates */
 /* SPDX-License-Identifier: MIT-0 */
 
 #include <stdio.h>
@@ -19,6 +19,7 @@
 enum board_name {
   INVALID_BOARD = -1,
   RZG2L_RZV2L = 1,
+  RZG2N_RZG2H = 2,
   RZV2N_RZV2H = 3,
   RZG3E = 4
 };
@@ -525,13 +526,15 @@ main (int argc, char *argv[])
     user_data.parser = gst_element_factory_make("h264parse", "h264-parser");
     user_data.decoder = gst_element_factory_make("omxh264dec", "h264-decoder");
   } else if ((check_video_extension(ext, H265_supported_exts)) &&
-      ((board == RZV2N_RZV2H) || (board == RZG3E))) {
+      ((board == RZV2N_RZV2H) || (board == RZG3E) ||
+       (board == RZG2N_RZG2H))) {
     user_data.parser = gst_element_factory_make("h265parse", "h265-parser");
     user_data.decoder = gst_element_factory_make("omxh265dec", "h265-decoder");
   } else {
     if (board == RZG2L_RZV2L) {
       g_print("Unsupported video type. H.264 format is required.\n");
-    } else if ((board == RZV2N_RZV2H) || (board == RZG3E)) {
+    } else if ((board == RZV2N_RZV2H) || (board == RZG3E) ||
+               (board == RZG2N_RZG2H)) {
       g_print("Unsupported video type. H.264/H.265 format is required.\n");
     }
     destroy_wayland(wayland_handler);

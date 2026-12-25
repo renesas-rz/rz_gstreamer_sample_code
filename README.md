@@ -16,6 +16,8 @@ Renesas evaluates all source codes here in the environment as below:
 | 4 | RZ/V2H Evaluation Board Kit | R9A09G057H4 (RZ/V2H) | [RZ/V2H AI SDK v5.20](https://renesas-rz.github.io/rzv_ai_sdk/5.10/getting_started.html) <sup>[1]</sup><br>[RZ/V2H AI SDK v6.00](https://renesas-rz.github.io/rzv_ai_sdk/6.20/getting_started.html) <sup>[2]</sup> |
 | 5 | RZ/G3E SMARC Evaluation Kit | R9A09G047E57 (RZ/G3E) | [RZ/G3E Board Support Package](https://www.renesas.com/en/software-tool/rzg3e-board-support-package) Version 1.0.0 <sup>[2]</sup> |
 | 6 | RZ/G3L SMARC Evaluation Kit | R9A08G046L48 (RZ/G3L) | [RZ/G3L BSP Plus](https://renesas-rz.github.io/rz_linux_bsp_plus/RZG/getting_started/) <sup>[3]</sup> |
+| 7 | Hoperun Technology HiHope RZ/G2H platform | R8A774E1 (RZ/G2H) | [RZ MPU Verified Linux Package [6.12-CIP]](https://www.renesas.com/en/software-tool/rz-mpu-verified-linux-package-612-cip) Version 5.0.1 <sup>[3]</sup> |
+| 8 | Hoperun Technology HiHope RZ/G2N platform | R8A774B1 (RZ/G2N) | [RZ MPU Verified Linux Package [6.12-CIP]](https://www.renesas.com/en/software-tool/rz-mpu-verified-linux-package-612-cip) Version 5.0.1 <sup>[3]</sup> |
 
 <sup>[1]</sup> Linux kernel version 5.10 and Yocto version 3.1 (Dunfell)\
 <sup>[2]</sup> Linux kernel version 6.1 and Yocto version 5.0 (Scarthgap)\
@@ -34,8 +36,9 @@ GStreamer is released under the LGPL. This section explains how to create and ru
 
 **Note:**
 
-* `omxh265dec` and `omxh265enc` are only for supported MPUs;
-* The MPUs that support these elements are RZ/V2N, RZ/V2H, RZ/G3E MPUs.
+* `omxh265dec` and `omxh265enc` are only available on the following MPUs:
+  * RZ/V2N, RZ/V2H and RZ/G3E MPUs support both `omxh265dec` and `omxh265enc`.
+  * RZ/G2H and RZ/G2N MPUs support `omxh265dec` only.
 
 Before you proceed to [Application Samples](#application-samples) section, please make sure to check [Hello World](00_gst-helloworld) README.
 
@@ -64,7 +67,7 @@ The following table shows multimedia applications in supported MPUs ranging from
 | [Overlapped Display](17_gst-lappeddisplay) | Display 3 overlapping H.264 videos. |
 
 **Note:**
-> H.265 in the Application Samples is only for MPUs that support `omxh265dec` and `omxh265enc`.
+> H.265 playback is supported on MPUs with `omxh265dec`, while H.265 encoding requires `omxh265enc`.
 
 # Release
 

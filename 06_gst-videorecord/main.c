@@ -1,4 +1,4 @@
-/* Copyright (c) 2023-2025 Renesas Electronics Corporation and/or its affiliates */
+/* Copyright (c) 2023-2026 Renesas Electronics Corporation and/or its affiliates */
 /* SPDX-License-Identifier: MIT-0 */
 
 #include <gst/gst.h>
@@ -41,6 +41,7 @@ static GstElement *pipeline;
 enum board_name {
   INVALID_BOARD = -1,
   RZG2L_RZV2L = 1,
+  RZG2N_RZG2H = 2,
   RZV2N_RZV2H = 3,
   RZG3E = 4
 };
@@ -61,6 +62,12 @@ const char *RZV2N_RZV2H_mipi_resolutions[] = {
 const char *RZG2L_RZV2L_RZG3E_mipi_resolutions[] = {
   "1280x960",
   "1920x1080",
+  NULL,
+};
+const char *RZG2N_RZG2H_mipi_resolutions[] = {
+  "1280x960",
+  "1920x1080",
+  "2592x1944",
   NULL,
 };
 
@@ -419,7 +426,8 @@ check_camera_type (const char *device)
   }
 
   /* Detecting type of camera base on driver*/
-  if (strstr ((char*) info.driver, "rzg2l_cru")) {
+  if (strstr ((char*) info.driver, "rzg2l_cru") ||
+      strstr ((char*) info.driver, "rcar_vin")) {
     g_print ("MIPI camera detected.\n");
     camera = MIPI_CAMERA;
   } else if (strstr ((char*) info.driver, "uvc")) {
@@ -776,9 +784,13 @@ main (int argc, char *argv[])
     user_data.height = USB_HEIGHT_SIZE;
   }
 
-  if(board == RZG2L_RZV2L || board == RZG3E) {
+  if(board == RZG2L_RZV2L || board == RZG3E || board == RZG2N_RZG2H) {
     if (user_data.camera == MIPI_CAMERA) {
-      memcpy(mipi_resolutions, RZG2L_RZV2L_RZG3E_mipi_resolutions, sizeof(RZG2L_RZV2L_RZG3E_mipi_resolutions));
+      if (board == RZG2N_RZG2H) {
+        memcpy(mipi_resolutions, RZG2N_RZG2H_mipi_resolutions, sizeof(RZG2N_RZG2H_mipi_resolutions));
+      } else {
+        memcpy(mipi_resolutions, RZG2L_RZV2L_RZG3E_mipi_resolutions, sizeof(RZG2L_RZV2L_RZG3E_mipi_resolutions));
+      }
     } else {
       memcpy(usb_resolutions, RZG2L_RZV2L_RZG3E_usb_resolutions, sizeof(RZG2L_RZV2L_RZG3E_usb_resolutions));
     }

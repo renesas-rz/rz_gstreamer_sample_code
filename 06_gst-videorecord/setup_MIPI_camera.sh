@@ -6,6 +6,7 @@
 board=$(uname -n)
 case "$board" in
   *rzg2l*|*rzv2l*|*rzg3e*|*rzg3l*) valid_resolutions=("1280x960" "1920x1080");;
+  *rzg2n*|*rzg2h*)         valid_resolutions=("1280x960" "1920x1080" "2592x1944");;
   *rzv2n*|*rzv2h*)         valid_resolutions=("640x480" "1280x720" "1920x1080");;
   *) echo "This script it not supported on ${board}"; exit 1;;
 esac
@@ -23,14 +24,27 @@ if [[ "$1" == "-h" ]] || [[ "$1" == "--help" ]]; then
   exit 0
 fi
 
-if [[ ! "${valid_resolutions[@]}" =~ "$1" ]]; then
+valid=0
+for res in "${valid_resolutions[@]}"; do
+  if [[ "$1" == "$res" ]]; then
+    valid=1
+    break
+  fi
+done
+
+if [[ $valid -eq 0 ]]; then
   echo "Invalid or unsupport resolution: ${1}"
   echo "Please try: ${0} -h (or --help) for more details!"
   exit 1
 fi
 
 video4linux="/sys/class/video4linux"
-if ! grep -q 'CRU' ${video4linux}/video*/name &> /dev/null; then
+# RZ/G2N, RZ/G2H: the CSI-2 receiver is linked to VIN5 instead of CRU
+if [[ "$board" == *rzg2[nh]* ]]; then
+  output="VIN5 output"
+elif grep -q 'CRU' ${video4linux}/video*/name &> /dev/null; then
+  output="CRU output"
+else
   echo "No CRU video device found!"
   exit 1
 fi
@@ -46,7 +60,7 @@ fi
 
 if [ -z "$ip" ]; then
     media-ctl -d /dev/${media} -r
-    media-ctl -d /dev/${media} -l "'${csi2}':1 -> 'CRU output':0 [1]"
+    media-ctl -d /dev/${media} -l "'${csi2}':1 -> '${output}':0 [1]"
     media-ctl -d /dev/${media} -V "'${csi2}':1 [fmt:UYVY8_2X8/${1} field:none]"
     media-ctl -d /dev/${media} -V "'${sensor}':0 [fmt:UYVY8_2X8/${1} field:none]"
 else

@@ -10,7 +10,7 @@ Record raw data from microphone, then store it in Ogg container.
 
 GStreamer: 1.16.3 (edited by Renesas).
 
-### Linux kernel version 6.1 and Yocto version 5.0 (Scarthgap)
+### Linux kernel version 6.1 or 6.12 and Yocto version 5.0 (Scarthgap)
 
 GStreamer: 1.22.12 (edited by Renesas).
 
@@ -209,6 +209,16 @@ This section shows how to cross-compile and deploy GStreamer _audio record_ appl
   ```sh
   $   sudo sh ./rz-vlp-glibc-x86_64-core-image-weston-cortexa55-smarc-rzg3l-toolchain-*.sh
   ```
+
+* Hoperun Technology HiHope RZ/G2H platform:
+  ```sh
+  $   sudo sh ./rz-vlp-glibc-x86_64-core-image-weston-cortexa57-cortexa53-hihope-rzg2h-toolchain-*.sh
+  ```
+
+* Hoperun Technology HiHope RZ/G2N platform:
+  ```sh
+  $   sudo sh ./rz-vlp-glibc-x86_64-core-image-weston-cortexa57-hihope-rzg2n-toolchain-*.sh
+  ```
 Note:
 > Sudo is optional in case user wants to extract SDK into a restricted directory (such as: _/opt/_)
 
@@ -217,9 +227,9 @@ Note:
   ```sh
   $   source /<Location in which SDK is extracted>/environment-setup-aarch64-poky-linux
   ```
-* Linux kernel version 6.1 and Yocto version 5.0 (Scarthgap):
+* Linux kernel version 6.1 or 6.12 and Yocto version 5.0 (Scarthgap):
   ```sh
-  $   source /<Location in which SDK is extracted>/environment-setup-cortexa55-poky-linux
+  $   source /<Location in which SDK is extracted>/environment-setup-cortexa*-poky-linux
   ```
 Note:
 >User needs to run the above command once for each login session.
@@ -246,6 +256,54 @@ $   /usr/share/05_gst-audiorecord/gst-audiorecord $(/usr/share/05_gst-audiorecor
 ```
 For more details about `detect_microphone.sh` script at [Find microphone device card](#run-the-following-script-to-find-microphone-device-card).
 ### Special instruction:
+#### For RZ/G2H and RZ/G2N:
+> The Hoperun Technology HiHope RZ/G2H and RZ/G2N boards do not have a microphone input port. To record audio on these boards, you need to connect a USB audio device and plug a microphone into it.
+>
+> Steps 1 to 3 below are required to record audio from the USB microphone. After these steps, audio playback still goes through HDMI. Step 4 is optional: follow it only if you want audio playback to go through the USB audio device instead of HDMI.
+>
+> Connect the devices as follows:
+> 1. Connect a USB audio splitter to a USB port on the board.
+> 2. Plug the microphone into the splitter. For USB audio playback, also plug the speakers (or headphones) into the splitter.
+>
+> Please follow the steps below to enable USB audio:
+>
+> ***Step 1***.	Enable USB audio in the Linux kernel configuration:
+> ```
+> CONFIG_SND_USB_AUDIO=y
+> ```
+> ***Step 2***.	Check the card number of the USB audio device:
+> ```sh
+> $   aplay -l
+> **** List of PLAYBACK Hardware Devices ****
+> card 0: rcarsound [rcar-sound], device 0: rsnd-dai.0-i2s-hifi i2s-hifi-0 []
+>   Subdevices: 1/1
+>   Subdevice #0: subdevice #0
+> card 1: Device [USB Audio Device], device 0: USB Audio [USB Audio]
+>   Subdevices: 1/1
+>   Subdevice #0: subdevice #0
+> ```
+> In this example, the USB audio device is card 1 and HDMI audio (rcar-sound) is card 0.
+>
+> ***Step 3***.	Set the USB audio device for audio capture (input) by editing _/etc/asound.conf_:
+> ```
+> pcm.!default {
+>     type asym
+>     playback.pcm "plughw:0"
+>     capture.pcm "plughw:1"
+> }
+> ```
+> With this setting, audio is captured from the USB audio device (card 1), and audio playback still goes through HDMI (card 0).
+>
+> ***Step 4***.	(Optional) To play audio through the USB audio device (output) instead of HDMI, change `playback.pcm` to the USB audio device and set it as the default control device in _/etc/asound.conf_:
+> ```
+> pcm.!default {
+>     type asym
+>     playback.pcm "plughw:1"
+>     capture.pcm "plughw:1"
+> }
+> defaults.ctl.card 1
+> ```
+
 #### Run the following script to find microphone device card:
 ```sh
 $ ./detect_microphone.sh
@@ -259,7 +317,7 @@ ALSA_DEV_FILE="/proc/asound/cards"
 
 CMD_GET_SND="cat $ALSA_DEV_FILE | awk '{ print \$0 }'"
 
-CMD_GET_SND_INDICES="$CMD_GET_SND | awk '{ print \$1 }'"
+CMD_GET_SND_INDICES="$CMD_GET_SND | awk '/^ *[0-9]+ \[/ { print \$1 }'"
 
 SND_INDICES="$( eval $CMD_GET_SND_INDICES )"
 if [ ! -z "$SND_INDICES" ]

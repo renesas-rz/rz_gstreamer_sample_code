@@ -1,4 +1,4 @@
-# Copyright (c) 2023-2025 Renesas Electronics Corporation and/or its affiliates
+# Copyright (c) 2023-2026 Renesas Electronics Corporation and/or its affiliates
 # SPDX-License-Identifier: MIT-0
 
 PROGRAM = gst-videorecord
@@ -20,7 +20,6 @@ $(PROGRAM): $(SRC_FILES)
 
 install:
 	install -D -m 755 $(PROGRAM) $(DESTDIR)/usr/local/bin/$(PROGRAM)
-	cp detect_USB_camera.sh $(DESTDIR)/usr/local/bin/.
 
 clean:
 	rm -f $(PROGRAM)

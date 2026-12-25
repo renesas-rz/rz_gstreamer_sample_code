@@ -10,7 +10,7 @@ A simple text-based video player that can play MP4 (H.264) files. Supported feat
 
 GStreamer: 1.16.3 (edited by Renesas).
 
-### Linux kernel version 6.1 and Yocto version 5.0 (Scarthgap)
+### Linux kernel version 6.1 or 6.12 and Yocto version 5.0 (Scarthgap)
 
 GStreamer: 1.22.12 (edited by Renesas).
 
@@ -262,6 +262,16 @@ This section shows how to cross-compile and deploy GStreamer _video player_ appl
   ```sh
   $   sudo sh ./rz-vlp-glibc-x86_64-core-image-weston-cortexa55-smarc-rzg3l-toolchain-*.sh
   ```
+
+* Hoperun Technology HiHope RZ/G2H platform:
+  ```sh
+  $   sudo sh ./rz-vlp-glibc-x86_64-core-image-weston-cortexa57-cortexa53-hihope-rzg2h-toolchain-*.sh
+  ```
+
+* Hoperun Technology HiHope RZ/G2N platform:
+  ```sh
+  $   sudo sh ./rz-vlp-glibc-x86_64-core-image-weston-cortexa57-hihope-rzg2n-toolchain-*.sh
+  ```
 Note:
 > Sudo is optional in case user wants to extract SDK into a restricted directory (such as: _/opt/_)
 
@@ -270,9 +280,9 @@ Note:
   ```sh
   $   source /<Location in which SDK is extracted>/environment-setup-aarch64-poky-linux
   ```
-* Linux kernel version 6.1 and Yocto version 5.0 (Scarthgap):
+* Linux kernel version 6.1 or 6.12 and Yocto version 5.0 (Scarthgap):
   ```sh
-  $   source /<Location in which SDK is extracted>/environment-setup-cortexa55-poky-linux
+  $   source /<Location in which SDK is extracted>/environment-setup-cortexa*-poky-linux
   ```
 Note:
 >User needs to run the above command once for each login session.
@@ -298,6 +308,12 @@ $   scp -r $WORK/12_gst-videoplayer/ <username>@<board IP>:/usr/share/
 ```sh
 $   /usr/share/12_gst-videoplayer/gst-videoplayer /home/media/videos
 ```
->RZ/V2N, RZ/V2H and RZ/G3E MPUs maximum support 4K video.
+>RZ/V2N, RZ/V2H, RZ/G3E, RZ/G2H and RZ/G2N MPUs maximum support 4K video.
 
 >RZ/G2L, RZ/V2L and RZ/G3L MPUs maximum support Full HD video.
+
+### Special instruction:
+#### For RZ/G2H and RZ/G2N:
+By default, audio is output via HDMI. Please use a monitor with built-in speakers or an audio output port.
+
+Alternatively, to use a USB audio device, refer to the [instructions for RZ/G2H and RZ/G2N](../05_gst-audiorecord/README.md#for-rzg2h-and-rzg2n) in the Audio Record application.

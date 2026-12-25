@@ -29,7 +29,9 @@ CMD_GET_SND="cat $ALSA_DEV_FILE | awk '{ print \$0 }'"
 
 # This variable contains a command to get indices of all sound cards
 # Note that it requires variable CMD_GET_SND to functional properly
-CMD_GET_SND_INDICES="$CMD_GET_SND | awk '{ print \$1 }'"
+# Only use the lines which start with the card index, for example:
+# " 0 [rcarsound      ]: rcar-sound - rcar-sound"
+CMD_GET_SND_INDICES="$CMD_GET_SND | awk '/^ *[0-9]+ \[/ { print \$1 }'"
 
 # Find sound cards
 SND_INDICES="$( eval $CMD_GET_SND_INDICES )"
